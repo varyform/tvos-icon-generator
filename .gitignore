@@ -1,0 +1,5 @@
+.ruby-lsp
+output/
+*.png
+.bundle/
+vendor/
