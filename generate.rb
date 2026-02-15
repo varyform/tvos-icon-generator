@@ -5,10 +5,12 @@ require "json"
 require "fileutils"
 require "open3"
 
-SVG_PATH = ARGV[0]
+SVG_PATH  = ARGV[0]
+BG_COLOR  = ARGV[1] || "black"
 
 unless SVG_PATH && File.exist?(SVG_PATH)
-  warn "Usage: ruby generate.rb <input.svg>"
+  warn "Usage: ruby generate.rb <input.svg> [bg_color]"
+  warn "  bg_color defaults to black"
   exit 1
 end
 
@@ -19,7 +21,7 @@ if RSVG.empty?
 end
 
 OUTPUT = "output"
-BRAND  = "#{OUTPUT}/AppIcon.brandassets"
+BRAND  = "#{OUTPUT}/App Icon & Top Shelf Image.brandassets"
 
 # --- tvOS icon size definitions ---
 
@@ -48,6 +50,7 @@ def generate_png(dest, w, h)
   rsvg_cmd = [RSVG, SVG_PATH,
               "--width=#{w}", "--height=#{h}",
               "--keep-aspect-ratio",
+              "--background-color=#{BG_COLOR}",
               "--format=png",
               "--output=#{tmp}"]
   _, err, status = Open3.capture3(*rsvg_cmd)
@@ -56,11 +59,13 @@ def generate_png(dest, w, h)
     exit 1
   end
 
-  # Step 2: center on exact target canvas with transparent background
+  # Step 2: center on exact target canvas with opaque background (tvOS requirement)
   magick_cmd = ["magick", tmp,
-                "-background", "none",
+                "-background", BG_COLOR,
                 "-gravity", "center",
                 "-extent", "#{w}x#{h}",
+                "-alpha", "remove",
+                "-alpha", "off",
                 dest]
   _, err, status = Open3.capture3(*magick_cmd)
   FileUtils.rm_f(tmp)
