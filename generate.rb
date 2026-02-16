@@ -106,7 +106,7 @@ def build_imagestack(dir, name, sizes)
   FileUtils.mkdir_p(dir)
 
   layers = [
-    { name: "Front",  generate: false },
+    { name: "Front",  generate: true  },
     { name: "Middle", generate: false },
     { name: "Back",   generate: true  },
   ]
